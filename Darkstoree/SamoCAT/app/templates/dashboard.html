@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет - SamoCAT{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h1>Личный кабинет</h1>
+    
+    {% if current_user.is_guest %}
+        <div class="alert alert-info">
+            <p>Вы вошли как <strong>гость</strong></p>
+            <p>Гостевая учетка имеет ограниченный функционал. <a href="{{ url_for('auth.register') }}">Зарегистрируйтесь</a> для полного доступа к сервису.</p>
+        </div>
+        
+        <div class="guest-features">
+            <h2>Возможности гостевой учетки:</h2>
+            <div class="features-list">
+                <div class="feature-item available">✓ Просмотр товаров</div>
+                <div class="feature-item available">✓ Просмотр каталога</div>
+                <div class="feature-item unavailable">✗ Добавление товаров в корзину</div>
+                <div class="feature-item unavailable">✗ Оформление заказов</div>
+                <div class="feature-item unavailable">✗ Просмотр истории заказов</div>
+                <div class="feature-item unavailable">✗ Сохранение избранного</div>
+            </div>
+            
+            <div class="cta-buttons">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Зарегистрироваться</a>
+                <a href="{{ url_for('shop.products') }}" class="btn btn-secondary">Посмотреть товары</a>
+            </div>
+        </div>
+    {% else %}
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h2>Информация профиля</h2>
+                <div class="profile-info">
+                    <p><strong>Имя пользователя:</strong> {{ current_user.username }}</p>
+                    <p><strong>Email:</strong> {{ current_user.email }}</p>
+                    <p><strong>Дата регистрации:</strong> {{ current_user.created_at.strftime('%d.%m.%Y') }}</p>
+                    <p><strong>Статус:</strong> Активный пользователь</p>
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <h2>Статистика</h2>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-number">{{ current_user.orders | length }}</span>
+                        <span class="stat-label">Всего заказов</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ current_user.orders | selectattr('status', 'equalto', 'confirmed') | list | length }}</span>
+                        <span class="stat-label">Подтвержденных</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ current_user.orders | selectattr('status', 'equalto', 'delivered') | list | length }}</span>
+                        <span class="stat-label">Доставлено</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card full-width">
+                <h2>Доступные функции</h2>
+                <div class="functions-list">
+                    <a href="{{ url_for('shop.products') }}" class="function-item">
+                        <span class="function-icon">🛍️</span>
+                        <span class="function-title">Магазин</span>
+                        <span class="function-desc">Просмотр и покупка товаров</span>
+                    </a>
+                    <a href="{{ url_for('shop.cart') }}" class="function-item">
+                        <span class="function-icon">🛒</span>
+                        <span class="function-title">Корзина</span>
+                        <span class="function-desc">Управление добавленными товарами</span>
+                    </a>
+                    <a href="{{ url_for('shop.orders') }}" class="function-item">
+                        <span class="function-icon">📦</span>
+                        <span class="function-title">Мои заказы</span>
+                        <span class="function-desc">История заказов и их статус</span>
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="function-item">
+                        <span class="function-icon">🚪</span>
+                        <span class="function-title">Выход</span>
+                        <span class="function-desc">Выход из личного кабинета</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .dashboard-container {
+        padding: 30px 20px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .dashboard-container h1 {
+        margin-bottom: 30px;
+    }
+    
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    .dashboard-card {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .dashboard-card.full-width {
+        grid-column: 1 / -1;
+    }
+    
+    .dashboard-card h2 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: #333;
+    }
+    
+    .profile-info p {
+        margin: 12px 0;
+        color: #666;
+    }
+    
+    .profile-info strong {
+        color: #333;
+    }
+    
+    .stats {
+        display: flex;
+        justify-content: space-around;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        display: block;
+        font-size: 2em;
+        font-weight: bold;
+        color: #007bff;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        display: block;
+        color: #666;
+        font-size: 0.9em;
+    }
+    
+    .functions-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .function-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        border: 2px solid #eee;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #333;
+        transition: all 0.3s;
+    }
+    
+    .function-item:hover {
+        border-color: #007bff;
+        background: #f8f9fa;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .function-icon {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+    }
+    
+    .function-title {
+        font-weight: bold;
+        font-size: 1.1em;
+        margin-bottom: 5px;
+    }
+    
+    .function-desc {
+        font-size: 0.85em;
+        color: #999;
+        text-align: center;
+    }
+    
+    .guest-features {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .guest-features h2 {
+        margin-bottom: 20px;
+    }
+    
+    .features-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .feature-item {
+        padding: 15px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+    
+    .feature-item.available {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .feature-item.unavailable {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .cta-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats {
+            flex-direction: column;
+            gap: 20px;
+        }
+    }
+</style>
+{% endblock %}

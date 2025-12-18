@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}SamoCAT - DarkStore{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>🐱 Добро пожаловать в SamoCAT</h1>
+        <p>Быстрая доставка. Лучшие цены. Надежность.</p>
+        
+        {% if current_user.is_authenticated %}
+            <p class="auth-info">Вы авторизованы как: <strong>{{ current_user.username }}</strong></p>
+            {% if current_user.is_guest %}
+                <p class="guest-info">⚠️ Вы вошли как гость. <a href="{{ url_for('auth.register') }}">Зарегистрируйтесь</a> для полного функционала</p>
+            {% endif %}
+        {% else %}
+            <div class="auth-buttons">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Вход</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-secondary">Регистрация</a>
+                <a href="{{ url_for('auth.login_as_guest') }}" class="btn btn-outline">Войти как гость</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="features">
+    <h2>Наши преимущества</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🚚</div>
+            <h3>Быстрая доставка</h3>
+            <p>Доставляем товары за 24 часа</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Лучшие цены</h3>
+            <p>Конкурентоспособные цены на все товары</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Безопасность</h3>
+            <p>Защита данных и анонимность</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💬</div>
+            <h3>Поддержка</h3>
+            <p>Помощь 24/7</p>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <h2>Начните покупать прямо сейчас</h2>
+    <a href="{{ url_for('shop.products') }}" class="btn btn-primary btn-large">Перейти в магазин</a>
+</div>
+
+<style>
+    .hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 20px;
+        text-align: center;
+    }
+    
+    .hero-content h1 {
+        font-size: 3em;
+        margin-bottom: 20px;
+    }
+    
+    .hero-content p {
+        font-size: 1.3em;
+        margin-bottom: 30px;
+    }
+    
+    .auth-info {
+        font-size: 1.1em !important;
+        margin-bottom: 10px !important;
+    }
+    
+    .guest-info {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 20px !important;
+    }
+    
+    .guest-info a {
+        color: white;
+        font-weight: bold;
+        text-decoration: underline;
+    }
+    
+    .auth-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-outline {
+        border: 2px solid white;
+        background: transparent;
+        color: white;
+    }
+    
+    .btn-outline:hover {
+        background: white;
+        color: #667eea;
+    }
+    
+    .features {
+        padding: 60px 20px;
+        background: white;
+    }
+    
+    .features h2 {
+        text-align: center;
+        font-size: 2em;
+        margin-bottom: 40px;
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .feature-card {
+        background: white;
+        border: 2px solid #eee;
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        transition: all 0.3s;
+    }
+    
+    .feature-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    }
+    
+    .feature-icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+    }
+    
+    .feature-card h3 {
+        font-size: 1.2em;
+        margin-bottom: 10px;
+    }
+    
+    .feature-card p {
+        color: #666;
+    }
+    
+    .cta-section {
+        padding: 60px 20px;
+        text-align: center;
+        background: #f8f9fa;
+    }
+    
+    .cta-section h2 {
+        font-size: 2em;
+        margin-bottom: 30px;
+    }
+    
+    .btn-large {
+        padding: 15px 40px;
+        font-size: 1.1em;
+    }
+</style>
+{% endblock %}

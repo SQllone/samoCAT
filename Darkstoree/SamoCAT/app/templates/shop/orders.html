@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Мои заказы - SamoCAT{% endblock %}
+
+{% block content %}
+<div class="orders-page">
+    <h1>Мои заказы</h1>
+    
+    {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <h3>Заказ #{{ order.id }}</h3>
+                            <p class="order-date">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                        </div>
+                        <div class="order-status" data-status="{{ order.status }}">
+                            {% if order.status == 'pending' %}
+                                ⏳ В корзине
+                            {% elif order.status == 'confirmed' %}
+                                ✓ Подтвержден
+                            {% elif order.status == 'shipped' %}
+                                📦 Отправлен
+                            {% elif order.status == 'delivered' %}
+                                ✓ Доставлен
+                            {% elif order.status == 'cancelled' %}
+                                ✗ Отменен
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <h4>Товары:</h4>
+                        <ul>
+                            {% for item in order.items %}
+                                <li>
+                                    <span>{{ item.product.name }}</span>
+                                    <span>{{ item.quantity }} x ₽{{ "%.2f"|format(item.price) }} = ₽{{ "%.2f"|format(item.price * item.quantity) }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <span class="order-total">Итого: ₽{{ "%.2f"|format(order.total_price) }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-orders">
+            <p>У вас пока нет заказов</p>
+            <a href="{{ url_for('shop.products') }}" class="btn btn-primary">Начать покупки</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .orders-page {
+        padding: 30px 20px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .orders-page h1 {
+        margin-bottom: 30px;
+    }
+    
+    .orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .order-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .order-header h3 {
+        margin: 0 0 5px 0;
+    }
+    
+    .order-date {
+        margin: 0;
+        color: #999;
+        font-size: 0.9em;
+    }
+    
+    .order-status {
+        font-weight: bold;
+        padding: 5px 15px;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+    
+    .order-status[data-status="pending"] {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .order-status[data-status="confirmed"] {
+        background: #cfe2ff;
+        color: #084298;
+    }
+    
+    .order-status[data-status="shipped"] {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+    
+    .order-status[data-status="delivered"] {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .order-status[data-status="cancelled"] {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .order-items {
+        padding: 20px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .order-items h4 {
+        margin: 0 0 15px 0;
+    }
+    
+    .order-items ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .order-items li {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #f0f0f0;
+        color: #666;
+    }
+    
+    .order-items li:last-child {
+        border-bottom: none;
+    }
+    
+    .order-footer {
+        padding: 20px;
+        background: #f8f9fa;
+    }
+    
+    .order-total {
+        font-size: 1.1em;
+        font-weight: bold;
+        color: #007bff;
+    }
+    
+    .no-orders {
+        text-align: center;
+        padding: 50px 20px;
+        background: white;
+        border-radius: 10px;
+    }
+    
+    .no-orders p {
+        font-size: 1.1em;
+        color: #999;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}

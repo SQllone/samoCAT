@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Товары - SamoCAT{% endblock %}
+
+{% block content %}
+<div class="products-page">
+    <div class="products-header">
+        <h1>Наши товары</h1>
+        <p>Лучший выбор для вас</p>
+    </div>
+    
+    <div class="products-filters">
+        <a href="{{ url_for('shop.products') }}" class="filter-btn {% if not request.args.get('category') %}active{% endif %}">Все товары</a>
+        {% for category_tuple in categories %}
+            {% set category = category_tuple[0] %}
+            <a href="{{ url_for('shop.products', category=category) }}" 
+               class="filter-btn {% if request.args.get('category') == category %}active{% endif %}">
+                {{ category.capitalize() }}
+            </a>
+        {% endfor %}
+    </div>
+    
+    <div class="products-grid">
+        {% if products %}
+            {% for product in products %}
+                <div class="product-card">
+                    <div class="product-image">
+                        <div class="placeholder-image">📦</div>
+                    </div>
+                    <div class="product-info">
+                        <h3>{{ product.name }}</h3>
+                        <p class="product-category">{{ product.category }}</p>
+                        <p class="product-description">{{ product.description[:60] }}...</p>
+                        <div class="product-footer">
+                            <span class="product-price">₽{{ "%.2f"|format(product.price) }}</span>
+                            <a href="{{ url_for('shop.product_detail', product_id=product.id) }}" class="btn btn-small">Подробнее</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-products">
+                <p>Товаров не найдено</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .products-page {
+        padding: 30px 20px;
+    }
+    
+    .products-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .products-header h1 {
+        font-size: 2.5em;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .products-header p {
+        color: #666;
+        font-size: 1.1em;
+    }
+    
+    .products-filters {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        padding: 10px 20px;
+        border: 2px solid #ddd;
+        border-radius: 25px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        color: #333;
+    }
+    
+    .filter-btn:hover,
+    .filter-btn.active {
+        border-color: #007bff;
+        background: #007bff;
+        color: white;
+    }
+    
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+    
+    .product-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .product-image {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .placeholder-image {
+        font-size: 3em;
+    }
+    
+    .product-info {
+        padding: 15px;
+    }
+    
+    .product-info h3 {
+        margin: 0 0 5px 0;
+        font-size: 1.1em;
+        color: #333;
+    }
+    
+    .product-category {
+        margin: 5px 0;
+        color: #999;
+        font-size: 0.9em;
+    }
+    
+    .product-description {
+        margin: 10px 0;
+        color: #666;
+        font-size: 0.95em;
+        height: 40px;
+        overflow: hidden;
+    }
+    
+    .product-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+    }
+    
+    .product-price {
+        font-size: 1.3em;
+        font-weight: bold;
+        color: #007bff;
+    }
+    
+    .no-products {
+        text-align: center;
+        padding: 50px 20px;
+        color: #999;
+    }
+</style>
+{% endblock %}

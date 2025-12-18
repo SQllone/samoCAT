@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - SamoCAT{% endblock %}
+
+{% block content %}
+<div class="product-detail-page">
+    <div class="product-detail-container">
+        <div class="product-detail-image">
+            <div class="detail-placeholder">📦</div>
+        </div>
+        
+        <div class="product-detail-info">
+            <h1>{{ product.name }}</h1>
+            <p class="detail-category">Категория: <strong>{{ product.category }}</strong></p>
+            
+            <div class="detail-price">
+                <span class="price-value">₽{{ "%.2f"|format(product.price) }}</span>
+                {% if product.available %}
+                    <span class="status-available">✓ В наличии</span>
+                {% else %}
+                    <span class="status-unavailable">✗ Нет в наличии</span>
+                {% endif %}
+            </div>
+            
+            <div class="detail-description">
+                <h3>Описание:</h3>
+                <p>{{ product.description }}</p>
+            </div>
+            
+            {% if current_user.is_authenticated and not current_user.is_guest and product.available %}
+                <form method="POST" action="{{ url_for('shop.add_to_cart', product_id=product.id) }}" class="add-to-cart-form">
+                    <div class="quantity-selector">
+                        <label for="quantity">Количество:</label>
+                        <input type="number" id="quantity" name="quantity" min="1" value="1">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-large">Добавить в корзину</button>
+                </form>
+            {% elif current_user.is_guest %}
+                <div class="alert alert-warning">
+                    <p>Гости не могут добавлять товары в корзину. <a href="{{ url_for('auth.register') }}">Зарегистрируйтесь</a> для покупок.</p>
+                </div>
+            {% elif not current_user.is_authenticated %}
+                <div class="alert alert-warning">
+                    <p><a href="{{ url_for('auth.login') }}">Войдите</a> или <a href="{{ url_for('auth.register') }}">зарегистрируйтесь</a> для покупок.</p>
+                </div>
+            {% else %}
+                <button class="btn btn-secondary btn-large" disabled>Товар недоступен</button>
+            {% endif %}
+            
+            <div class="detail-actions">
+                <a href="{{ url_for('shop.products') }}" class="btn btn-secondary">← Вернуться к товарам</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-detail-page {
+        padding: 30px 20px;
+    }
+    
+    .product-detail-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    @media (max-width: 768px) {
+        .product-detail-container {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+    }
+    
+    .product-detail-image {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        min-height: 300px;
+    }
+    
+    .detail-placeholder {
+        font-size: 5em;
+    }
+    
+    .product-detail-info h1 {
+        font-size: 2em;
+        margin-bottom: 15px;
+        color: #333;
+    }
+    
+    .detail-category {
+        color: #666;
+        margin-bottom: 20px;
+    }
+    
+    .detail-price {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .price-value {
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #007bff;
+    }
+    
+    .status-available {
+        color: #28a745;
+        font-weight: bold;
+    }
+    
+    .status-unavailable {
+        color: #dc3545;
+        font-weight: bold;
+    }
+    
+    .detail-description {
+        margin-bottom: 30px;
+    }
+    
+    .detail-description h3 {
+        margin-bottom: 10px;
+        color: #333;
+    }
+    
+    .detail-description p {
+        color: #666;
+        line-height: 1.6;
+    }
+    
+    .add-to-cart-form {
+        margin-bottom: 30px;
+    }
+    
+    .quantity-selector {
+        margin-bottom: 20px;
+    }
+    
+    .quantity-selector label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: bold;
+    }
+    
+    .quantity-selector input {
+        width: 100px;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1em;
+    }
+    
+    .btn-large {
+        width: 100%;
+        padding: 15px;
+        font-size: 1.1em;
+    }
+    
+    .detail-actions {
+        margin-top: 30px;
+    }
+</style>
+{% endblock %}
